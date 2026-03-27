@@ -1,0 +1,668 @@
+ <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Polling System</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        :root {
+          --primary: #6366f1;
+          --secondary: #8b5cf6;
+          --success: #10b981;
+          --danger: #ef4444;
+          --bg: #f9fafb;
+          --bg-light: #ffffff;
+          --text: #1f2937;
+          --text-light: #6b7280;
+          --border: #e5e7eb;
+        }
+
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          background: var(--bg);
+          color: var(--text);
+          line-height: 1.6;
+        }
+
+        .container {
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+
+        /* Navbar */
+        .navbar {
+          background: var(--bg-light);
+          padding: 1.5rem 2rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+          margin-bottom: 2rem;
+        }
+
+        .logo {
+          font-size: 1.5rem;
+          font-weight: 700;
+        }
+
+        .nav-buttons {
+          display: flex;
+          gap: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+          padding: 0.75rem 1.5rem;
+          border: none;
+          border-radius: 0.5rem;
+          cursor: pointer;
+          font-size: 1rem;
+          font-weight: 500;
+          transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+          background: var(--primary);
+          color: white;
+        }
+
+        .btn-primary:hover {
+          background: #4f46e5;
+          transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+          background: var(--bg);
+          color: var(--text);
+          border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+          background: var(--border);
+        }
+
+        .btn-danger {
+          background: var(--danger);
+          color: white;
+        }
+
+        .btn-danger:hover {
+          background: #dc2626;
+        }
+
+        .btn-outline {
+          background: transparent;
+          color: var(--primary);
+          border: 2px solid var(--primary);
+          padding: 0.5rem 1rem;
+          font-size: 0.9rem;
+        }
+
+        .btn-outline:hover {
+          background: var(--primary);
+          color: white;
+        }
+
+        /* Forms */
+        .form-group {
+          margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+          display: block;
+          margin-bottom: 0.5rem;
+          font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+          width: 100%;
+          padding: 0.75rem;
+          border: 1px solid var(--border);
+          border-radius: 0.5rem;
+          font-size: 1rem;
+          font-family: inherit;
+        }
+
+        .form-group textarea {
+          resize: vertical;
+          min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+          outline: none;
+          border-color: var(--primary);
+          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        #optionsContainer {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          margin-bottom: 1rem;
+        }
+
+        .poll-option {
+          padding: 0.75rem !important;
+        }
+
+        .form-actions {
+          display: flex;
+          gap: 1rem;
+          justify-content: flex-end;
+        }
+
+        /* Modal */
+        .modal {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.5);
+          z-index: 1000;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .modal.active {
+          display: flex;
+        }
+
+        .modal-content {
+          background: var(--bg-light);
+          padding: 2rem;
+          border-radius: 1rem;
+          max-width: 500px;
+          width: 90%;
+          max-height: 90vh;
+          overflow-y: auto;
+          position: relative;
+          animation: slideUp 0.3s ease;
+        }
+
+        .modal-large {
+          max-width: 800px;
+        }
+
+        @keyframes slideUp {
+          from {
+            transform: translateY(50px);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0);
+            opacity: 1;
+          }
+        }
+
+        .close-modal {
+          position: absolute;
+          top: 1rem;
+          right: 1rem;
+          font-size: 2rem;
+          cursor: pointer;
+          color: var(--text-light);
+          background: none;
+          border: none;
+        }
+
+        .close-modal:hover {
+          color: var(--text);
+        }
+
+        /* Polls Grid */
+        .polls-section {
+          padding: 2rem;
+        }
+
+        .polls-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+          gap: 1.5rem;
+        }
+
+        .poll-card {
+          background: var(--bg-light);
+          border: 1px solid var(--border);
+          border-radius: 0.75rem;
+          padding: 1.5rem;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .poll-card:hover {
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          transform: translateY(-4px);
+        }
+
+        .poll-card h3 {
+          margin-bottom: 0.5rem;
+        }
+
+        .poll-card p {
+          color: var(--text-light);
+          font-size: 0.9rem;
+          margin-bottom: 1rem;
+        }
+
+        .poll-stats {
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.85rem;
+          color: var(--text-light);
+          margin-top: 1rem;
+          padding-top: 1rem;
+          border-top: 1px solid var(--border);
+        }
+
+        /* Poll Detail */
+        .poll-header {
+          margin-bottom: 2rem;
+        }
+
+        .poll-header h2 {
+          font-size: 1.75rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .poll-header p {
+          color: var(--text-light);
+        }
+
+        .poll-options {
+          margin-bottom: 2rem;
+        }
+
+        .option-item {
+          margin-bottom: 1.5rem;
+        }
+
+        .option-label {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 0.5rem;
+          font-weight: 500;
+        }
+
+        .option-label span:last-child {
+          color: var(--text-light);
+        }
+
+        .progress-bar {
+          width: 100%;
+          height: 30px;
+          background: var(--border);
+          border-radius: 0.5rem;
+          overflow: hidden;
+          position: relative;
+          margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+          height: 100%;
+          background: linear-gradient(90deg, var(--primary), var(--secondary));
+          transition: width 0.3s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: 500;
+          font-size: 0.85rem;
+        }
+
+        .vote-button {
+          width: 100%;
+          padding: 0.75rem;
+          background: var(--primary);
+          color: white;
+          border: none;
+          border-radius: 0.5rem;
+          cursor: pointer;
+          font-weight: 500;
+          transition: all 0.3s ease;
+        }
+
+        .vote-button:hover {
+          background: #4f46e5;
+        }
+
+        .vote-button.voted {
+          background: var(--success);
+          cursor: not-allowed;
+        }
+
+        .loading {
+          text-align: center;
+          padding: 2rem;
+          color: var(--text-light);
+        }
+
+        .modal-actions {
+          margin-top: 2rem;
+          display: flex;
+          gap: 1rem;
+          justify-content: flex-end;
+        }
+
+        @media (max-width: 768px) {
+          .navbar {
+            flex-direction: column;
+            gap: 1rem;
+          }
+
+          .polls-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .modal-content {
+            max-width: 95%;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+          <h1 class="logo">📊 Polling System</h1>
+          <div class="nav-buttons">
+            <button id="createPollBtn" class="btn btn-primary">+ Create Poll</button>
+            <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+          </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="polls-section">
+          <div id="pollsList" class="polls-grid">
+            <div class="loading">Loading polls...</div>
+          </div>
+        </main>
+      </div>
+
+      <!-- Create Poll Modal -->
+      <div id="createPollModal" class="modal">
+        <div class="modal-content">
+          <button class="close-modal" onclick="closeModal('createPollModal')">&times;</button>
+          <h2>Create New Poll</h2>
+          
+          <form id="createPollForm">
+            <div class="form-group">
+              <label for="pollTitle">Poll Title *</label>
+              <input type="text" id="pollTitle" required placeholder="Enter poll title">
+            </div>
+
+            <div class="form-group">
+              <label for="pollDescription">Description</label>
+              <textarea id="pollDescription" placeholder="Enter poll description (optional)"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Options *</label>
+              <div id="optionsContainer">
+                <input type="text" class="poll-option" placeholder="Option 1" required>
+                <input type="text" class="poll-option" placeholder="Option 2" required>
+              </div>
+              <button type="button" class="btn btn-outline" id="addOptionBtn">+ Add Option</button>
+            </div>
+
+            <div class="form-group">
+              <label for="pollFile">Attach File (optional)</label>
+              <input type="file" id="pollFile">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Poll</button>
+              <button type="button" class="btn btn-secondary" onclick="closeModal('createPollModal')">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Poll Detail Modal -->
+      <div id="pollDetailModal" class="modal">
+        <div class="modal-content modal-large">
+          <button class="close-modal" onclick="closeModal('pollDetailModal')">&times;</button>
+          <div id="pollDetail"></div>
+        </div>
+      </div>
+
+      <script>
+        const API_URL = '/api';
+        let votedPolls = new Set();
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+          loadPolls();
+          setupEventListeners();
+        });
+
+        function setupEventListeners() {
+          const createPollBtn = document.getElementById('createPollBtn');
+          const refreshBtn = document.getElementById('refreshBtn');
+          const addOptionBtn = document.getElementById('addOptionBtn');
+          const createPollForm = document.getElementById('createPollForm');
+
+          createPollBtn.addEventListener('click', () => openModal('createPollModal'));
+          refreshBtn.addEventListener('click', loadPolls);
+          
+          addOptionBtn.addEventListener('click', () => {
+            const container = document.getElementById('optionsContainer');
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'poll-option';
+            input.placeholder = `Option ${container.children.length + 1}`;
+            input.required = true;
+            container.appendChild(input);
+          });
+
+          createPollForm.addEventListener('submit', createPoll);
+
+          // Close modals on outside click
+          window.addEventListener('click', (e) => {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+              if (e.target === modal) {
+                modal.classList.remove('active');
+              }
+            });
+          });
+        }
+
+        function openModal(modalId) {
+          document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+          document.getElementById(modalId).classList.remove('active');
+        }
+
+        async function loadPolls() {
+          const pollsList = document.getElementById('pollsList');
+          
+          try {
+            const response = await fetch(`${API_URL}/polls/all`);
+            const data = await response.json();
+
+            if (!data.success || !data.polls || data.polls.length === 0) {
+              pollsList.innerHTML = '<div class="loading">No polls yet. Create one to get started!</div>';
+              return;
+            }
+
+            pollsList.innerHTML = data.polls.map(poll => `
+              <div class="poll-card" onclick="showPollDetail(${poll.id})">
+                <h3>${poll.title}</h3>
+                <p>${poll.description || 'No description'}</p>
+                <div class="poll-stats">
+                  <span>📊 ${poll.options.length} options</span>
+                  <span>🗳️ ${poll.options.reduce((sum, opt) => sum + opt.votes, 0)} votes</span>
+                </div>
+              </div>
+            `).join('');
+          } catch (error) {
+            console.error('Error loading polls:', error);
+            pollsList.innerHTML = '<div class="loading">Failed to load polls</div>';
+          }
+        }
+
+        async function showPollDetail(pollId) {
+          const modal = document.getElementById('pollDetailModal');
+          const detail = document.getElementById('pollDetail');
+
+          detail.innerHTML = '<div class="loading">Loading poll...</div>';
+          openModal('pollDetailModal');
+
+          try {
+            const response = await fetch(`${API_URL}/polls/${pollId}`);
+            const data = await response.json();
+
+            if (!data.success) {
+              detail.innerHTML = '<p>Failed to load poll</p>';
+              return;
+            }
+
+            const poll = data.poll;
+            const totalVotes = poll.options.reduce((sum, opt) => sum + opt.votes, 0);
+
+            detail.innerHTML = `
+              <div class="poll-header">
+                <h2>${poll.title}</h2>
+                <p>${poll.description || ''}</p>
+              </div>
+
+              <div class="poll-options">
+                ${poll.options.map(option => `
+                  <div class="option-item">
+                    <div class="option-label">
+                      <span>${option.text}</span>
+                      <span>${option.votes} vote${option.votes !== 1 ? 's' : ''} (${totalVotes > 0 ? Math.round(option.votes / totalVotes * 100) : 0}%)</span>
+                    </div>
+                    <div class="progress-bar">
+                      <div class="progress-fill" style="width: ${totalVotes > 0 ? (option.votes / totalVotes * 100) : 0}%">
+                      </div>
+                    </div>
+                    <button class="vote-button ${votedPolls.has(pollId) ? 'voted' : ''}" 
+                            onclick="vote(${pollId}, ${option.id})" 
+                            ${votedPolls.has(pollId) ? 'disabled' : ''}>
+                      ${votedPolls.has(pollId) ? '✓ Already Voted' : 'Vote for this option'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="modal-actions">
+                <button class="btn btn-danger" onclick="deletePoll(${pollId})">Delete Poll</button>
+              </div>
+            `;
+          } catch (error) {
+            console.error('Error loading poll:', error);
+            detail.innerHTML = '<p>Failed to load poll</p>';
+          }
+        }
+
+        async function vote(pollId, optionId) {
+          try {
+            const response = await fetch(`${API_URL}/polls/${pollId}/vote`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ optionId })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+              votedPolls.add(pollId);
+              showPollDetail(pollId);
+            } else {
+              alert(data.message || 'Voting failed');
+            }
+          } catch (error) {
+            console.error('Error voting:', error);
+            alert('Failed to vote');
+          }
+        }
+
+        async function deletePoll(pollId) {
+          if (!confirm('Are you sure you want to delete this poll?')) return;
+
+          try {
+            const response = await fetch(`${API_URL}/polls/${pollId}`, {
+              method: 'DELETE'
+            });
+            const data = await response.json();
+
+            if (data.success) {
+              closeModal('pollDetailModal');
+              loadPolls();
+            } else {
+              alert(data.message || 'Failed to delete poll');
+            }
+          } catch (error) {
+            console.error('Error deleting poll:', error);
+            alert('Failed to delete poll');
+          }
+        }
+
+        async function createPoll(e) {
+          e.preventDefault();
+
+          const title = document.getElementById('pollTitle').value;
+          const description = document.getElementById('pollDescription').value;
+          const options = Array.from(document.querySelectorAll('.poll-option'))
+            .map(input => input.value)
+            .filter(val => val.trim());
+
+          if (options.length < 2) {
+            alert('Please add at least 2 options');
+            return;
+          }
+
+          try {
+            const response = await fetch(`${API_URL}/polls/create`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title, description, options })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+              // Handle file upload if present
+              const fileInput = document.getElementById('pollFile');
+              if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                formData.append('pollId', data.pollId);
+
+                await fetch(`${API_URL}/files/upload`, {
+                  method: 'POST',
+                  body: formData
+                });
+              }
+
+              // Reset form
+              document.getElementById('createPollForm').reset();
+              document.getElementById('optionsContainer').innerHTML = `
+                <input type="text" class="poll-option" placeholder="Option 1" required>
+                <input type="text" class="poll-option" placeholder="Option 2" required>
+              `;
+              
+              closeModal('createPollModal');
+              loadPolls();
+            } else {
+              alert(data.message || 'Failed to create poll');
+            }
+          } catch (error) {
+            console.error('Error creating poll:', error);
+            alert('Failed to create poll');
+          }
+        }
+      </script>
+    </body>
+    </html>
